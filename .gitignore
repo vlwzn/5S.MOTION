@@ -14,4 +14,3 @@ Thumbs.db
 *.log
 projects.json.*.tmp
 site-content.json.*.tmp
-site-settings.json.*.tmp

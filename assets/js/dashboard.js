@@ -33,8 +33,6 @@ const form = document.querySelector("[data-project-form]");
 const editor = document.querySelector("[data-editor]");
 const contentEditor = document.querySelector("[data-content-editor]");
 const contentForm = document.querySelector("[data-content-form]");
-const fontEditor = document.querySelector("[data-font-editor]");
-const fontForm = document.querySelector("[data-font-form]");
 const emptyState = document.querySelector("[data-empty-state]");
 const projectList = document.querySelector("[data-project-list]");
 const status = document.querySelector("[data-save-status]");
@@ -42,17 +40,16 @@ const toast = document.querySelector("[data-toast]");
 const fileInput = document.querySelector("[data-media-input]");
 const formFeedback = document.querySelector("[data-form-feedback]");
 const contentFeedback = document.querySelector("[data-content-feedback]");
-const fontFeedback = document.querySelector("[data-font-feedback]");
+const emptyProjectList = document.querySelector("[data-empty-project-list]");
 
 let projects = [];
 let siteContent = null;
-let siteSettings = null;
 let currentProject = null;
 let currentContentPage = null;
+let showingArchived = false;
 let isCreating = false;
 let isDirty = false;
 let isContentDirty = false;
-let isFontsDirty = false;
 let draggedProjectLink = null;
 let draggedProjectItems = [];
 let projectDropHandled = false;
@@ -86,30 +83,6 @@ async function apiRequest(url, options = {}) {
   return result;
 }
 
-function applySiteFonts(settings) {
-  document.documentElement.style.setProperty(
-    "--serif",
-    `"${settings.headingFont}", Georgia, serif`,
-  );
-  document.documentElement.style.setProperty(
-    "--sans",
-    `"${settings.bodyFont}", Arial, sans-serif`,
-  );
-  const fontUrl = new URL("https://fonts.googleapis.com/css2");
-  [settings.headingFont, settings.bodyFont, "DM Mono"].forEach((family) => {
-    fontUrl.searchParams.append("family", family);
-  });
-  fontUrl.searchParams.set("display", "swap");
-  let fontStylesheet = document.querySelector("[data-site-fonts]");
-  if (!(fontStylesheet instanceof HTMLLinkElement)) {
-    fontStylesheet = document.createElement("link");
-    fontStylesheet.rel = "stylesheet";
-    fontStylesheet.dataset.siteFonts = "true";
-    document.head.append(fontStylesheet);
-  }
-  fontStylesheet.href = fontUrl.href;
-}
-
 function getMediaSource(media) {
   return media.src || media.image || "";
 }
@@ -127,11 +100,14 @@ function mediaFileName(media) {
 
 function renderProjectList() {
   projectList.replaceChildren();
-  projects.forEach((project, index) => {
+  const visibleProjects = projects.filter(
+    (project) => (project.archived === true) === showingArchived,
+  );
+  visibleProjects.forEach((project, index) => {
     const button = document.createElement("button");
     button.className = "dashboard-project-link";
     button.type = "button";
-    button.draggable = true;
+    button.draggable = !showingArchived;
     button.dataset.projectSlug = project.slug;
     button.classList.toggle("is-active", currentProject?.slug === project.slug);
     button.addEventListener("click", () => selectProject(project.slug));
@@ -148,11 +124,38 @@ function renderProjectList() {
     button.append(number, name, year);
     projectList.append(button);
   });
+  emptyProjectList.hidden = visibleProjects.length > 0;
+  emptyProjectList.textContent = showingArchived
+    ? "Belum ada project di arsip."
+    : "Belum ada project aktif.";
+  document.querySelectorAll("[data-project-filter]").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.projectFilter === (showingArchived ? "archived" : "active")),
+    );
+  });
+  updateProjectActions();
+}
+
+function updateProjectActions() {
+  const orderControls = document.querySelector("[data-project-order-controls]");
+  const archiveButton = document.querySelector("[data-archive-project]");
+  const activeProjects = projects.filter((project) => project.archived !== true);
+  const activeIndex = activeProjects.findIndex((project) => project.slug === currentProject?.slug);
+  const orderButtons = orderControls.querySelectorAll("button");
+  const isArchived = currentProject?.archived === true;
+
+  orderControls.hidden = !currentProject || isCreating || isArchived;
+  archiveButton.hidden = !currentProject || isCreating;
+  archiveButton.textContent = isArchived ? "Pulihkan project" : "Arsipkan project";
+  orderButtons[0].disabled = activeIndex <= 0;
+  orderButtons[1].disabled =
+    activeIndex < 0 || activeIndex >= activeProjects.length - 1;
 }
 
 function confirmDiscardChanges() {
   return (
-    (!isDirty && !isContentDirty && !isFontsDirty) ||
+    (!isDirty && !isContentDirty) ||
     window.confirm("Perubahan belum disimpan. Buang perubahan dan lanjutkan?")
   );
 }
@@ -178,7 +181,6 @@ function fillContentForm(page) {
   document.querySelectorAll("[data-content-tab]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.contentTab === page));
   });
-  document.querySelector("[data-settings-tab]").setAttribute("aria-pressed", "false");
 }
 
 function selectContent(page) {
@@ -190,47 +192,42 @@ function selectContent(page) {
   isCreating = false;
   isDirty = false;
   isContentDirty = false;
-  isFontsDirty = false;
   emptyState.hidden = true;
   editor.hidden = true;
   contentEditor.hidden = false;
-  fontEditor.hidden = true;
   fillContentForm(page);
   renderProjectList();
   setStatus("Tersimpan");
   history.replaceState(null, "", `/dashboard?content=${page}`);
 }
 
-function selectFontSettings() {
-  if (!confirmDiscardChanges()) {
+function selectProjectFilter(showArchived) {
+  if (showingArchived === showArchived || !confirmDiscardChanges()) {
     return;
   }
+  showingArchived = showArchived;
   currentProject = null;
   currentContentPage = null;
   isCreating = false;
   isDirty = false;
   isContentDirty = false;
-  isFontsDirty = false;
-  emptyState.hidden = true;
+  emptyState.hidden = false;
   editor.hidden = true;
   contentEditor.hidden = true;
-  fontEditor.hidden = false;
-  fontForm.elements.namedItem("headingFont").value = siteSettings.headingFont;
-  fontForm.elements.namedItem("bodyFont").value = siteSettings.bodyFont;
-  fontFeedback.textContent = "";
-  document.querySelectorAll("[data-content-tab]").forEach((button) => {
-    button.setAttribute("aria-pressed", "false");
-  });
-  document.querySelector("[data-settings-tab]").setAttribute("aria-pressed", "true");
+  renderProjectList();
   setStatus("Tersimpan");
-  history.replaceState(null, "", "/dashboard?settings=fonts");
 }
 
 async function saveProjectOrder() {
+  if (showingArchived) {
+    return;
+  }
   const previousProjects = [...projects];
   const orderedSlugs = [...projectList.children].map((item) => item.dataset.projectSlug);
-  const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
-  projects = orderedSlugs.map((slug) => projectBySlug.get(slug));
+  const activeProjects = projects.filter((project) => project.archived !== true);
+  const archivedProjects = projects.filter((project) => project.archived === true);
+  const projectBySlug = new Map(activeProjects.map((project) => [project.slug, project]));
+  projects = [...orderedSlugs.map((slug) => projectBySlug.get(slug)), ...archivedProjects];
   renderProjectList();
   setStatus("Menyimpan urutan...");
 
@@ -247,6 +244,69 @@ async function saveProjectOrder() {
     renderProjectList();
     setStatus("Gagal menyimpan urutan", true);
     showToast(error.message, true);
+  }
+}
+
+function moveSelectedProject(offset) {
+  const projectItems = [...projectList.children];
+  const selectedIndex = projectItems.findIndex(
+    (item) => item.dataset.projectSlug === currentProject?.slug,
+  );
+  const targetIndex = selectedIndex + offset;
+  if (selectedIndex < 0 || targetIndex < 0 || targetIndex >= projectItems.length) {
+    return;
+  }
+
+  const selectedItem = projectItems[selectedIndex];
+  const targetItem = projectItems[targetIndex];
+  projectList.insertBefore(selectedItem, offset < 0 ? targetItem : targetItem.nextSibling);
+  void saveProjectOrder();
+}
+
+async function setProjectArchived(archived) {
+  if (!currentProject || isCreating || !confirmDiscardChanges()) {
+    return;
+  }
+  if (
+    archived &&
+    !window.confirm(
+      "Project akan disembunyikan dari website publik. Data dan medianya tetap tersimpan di Arsip.",
+    )
+  ) {
+    return;
+  }
+
+  const archiveButton = document.querySelector("[data-archive-project]");
+  archiveButton.disabled = true;
+  setStatus(archived ? "Mengarsipkan project..." : "Memulihkan project...");
+  try {
+    const updatedProject = await apiRequest(
+      `/api/projects/${encodeURIComponent(currentProject.slug)}/archive`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ archived }),
+      },
+    );
+    projects = projects.map((project) =>
+      project.slug === updatedProject.slug ? updatedProject : project,
+    );
+    currentProject = updatedProject;
+    isDirty = false;
+    showingArchived = archived;
+    emptyState.hidden = true;
+    editor.hidden = false;
+    contentEditor.hidden = true;
+    fillForm(updatedProject);
+    renderMedia();
+    renderProjectList();
+    setStatus("Tersimpan");
+    showToast(archived ? "Project dipindahkan ke Arsip." : "Project dipulihkan.");
+  } catch (error) {
+    console.error(error);
+    setStatus(archived ? "Gagal mengarsipkan project" : "Gagal memulihkan project", true);
+    showToast(error.message, true);
+  } finally {
+    archiveButton.disabled = false;
   }
 }
 
@@ -416,14 +476,13 @@ function selectProject(slug) {
   }
   currentProject = project;
   currentContentPage = null;
+  showingArchived = project.archived === true;
   isCreating = false;
   isDirty = false;
   isContentDirty = false;
-  isFontsDirty = false;
   emptyState.hidden = true;
   editor.hidden = false;
   contentEditor.hidden = true;
-  fontEditor.hidden = true;
   fillForm(project);
   renderMedia();
   renderProjectList();
@@ -458,13 +517,12 @@ function startNewProject() {
   };
   currentContentPage = null;
   isCreating = true;
+  showingArchived = false;
   isDirty = false;
   isContentDirty = false;
-  isFontsDirty = false;
   emptyState.hidden = true;
   editor.hidden = false;
   contentEditor.hidden = true;
-  fontEditor.hidden = true;
   fillForm(currentProject);
   renderMedia();
   renderProjectList();
@@ -524,6 +582,7 @@ async function saveProject(event) {
     }
     currentProject = savedProject;
     isCreating = false;
+    showingArchived = false;
     isDirty = false;
     fillForm(savedProject);
     renderMedia();
@@ -573,40 +632,6 @@ async function saveSiteContent(event) {
     console.error(error);
     contentFeedback.textContent = error.message;
     setStatus("Gagal menyimpan konten", true);
-  } finally {
-    saveButton.disabled = false;
-  }
-}
-
-async function saveSiteFonts(event) {
-  event.preventDefault();
-  if (!fontForm.reportValidity()) {
-    return;
-  }
-
-  const settings = {
-    headingFont: fontForm.elements.namedItem("headingFont").value.trim(),
-    bodyFont: fontForm.elements.namedItem("bodyFont").value.trim(),
-  };
-  const saveButton = document.querySelector("[data-save-fonts]");
-  saveButton.disabled = true;
-  fontFeedback.textContent = "";
-  setStatus("Menyimpan font...");
-  try {
-    siteSettings = await apiRequest("/api/site-settings", {
-      method: "PUT",
-      body: JSON.stringify(settings),
-    });
-    applySiteFonts(siteSettings);
-    isFontsDirty = false;
-    fontForm.elements.namedItem("headingFont").value = siteSettings.headingFont;
-    fontForm.elements.namedItem("bodyFont").value = siteSettings.bodyFont;
-    setStatus("Tersimpan");
-    showToast("Font website berhasil disimpan.");
-  } catch (error) {
-    console.error(error);
-    fontFeedback.textContent = error.message;
-    setStatus("Gagal menyimpan font", true);
   } finally {
     saveButton.disabled = false;
   }
@@ -742,7 +767,11 @@ async function deleteProject() {
   if (!currentProject || isCreating) {
     return;
   }
-  if (!window.confirm(`Hapus project "${currentProject.title}" dari website?`)) {
+  if (
+    !window.confirm(
+      `Hapus project "${currentProject.title}" beserta media upload-nya secara permanen?`,
+    )
+  ) {
     return;
   }
 
@@ -755,8 +784,11 @@ async function deleteProject() {
     isDirty = false;
     editor.hidden = true;
     renderProjectList();
-    if (projects.length) {
-      selectProject(projects[0].slug);
+    const remainingProjects = projects.filter(
+      (project) => (project.archived === true) === showingArchived,
+    );
+    if (remainingProjects.length) {
+      selectProject(remainingProjects[0].slug);
     } else {
       emptyState.hidden = false;
       setStatus("Project dihapus");
@@ -788,11 +820,6 @@ contentForm.addEventListener("input", () => {
   setStatus("Perubahan belum disimpan");
 });
 contentForm.addEventListener("submit", saveSiteContent);
-fontForm.addEventListener("input", () => {
-  isFontsDirty = true;
-  setStatus("Perubahan belum disimpan");
-});
-fontForm.addEventListener("submit", saveSiteFonts);
 fileInput.addEventListener("change", uploadMedia);
 document.querySelector("[data-new-project]").addEventListener("click", startNewProject);
 document.querySelector("[data-empty-new-project]").addEventListener("click", startNewProject);
@@ -800,24 +827,27 @@ document.querySelector("[data-delete-project]").addEventListener("click", delete
 document.querySelectorAll("[data-content-tab]").forEach((button) => {
   button.addEventListener("click", () => selectContent(button.dataset.contentTab));
 });
-document.querySelector("[data-settings-tab]").addEventListener("click", selectFontSettings);
+document.querySelectorAll("[data-project-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    selectProjectFilter(button.dataset.projectFilter === "archived");
+  });
+});
+document.querySelectorAll("[data-move-project]").forEach((button) => {
+  button.addEventListener("click", () => moveSelectedProject(Number(button.dataset.moveProject)));
+});
+document.querySelector("[data-archive-project]").addEventListener("click", () => {
+  void setProjectArchived(currentProject?.archived !== true);
+});
 
 async function initializeDashboard() {
   try {
-    const [loadedProjects, loadedContent, loadedSettings] = await Promise.all([
-      apiRequest("/api/projects"),
+    const [loadedProjects, loadedContent] = await Promise.all([
+      apiRequest("/api/dashboard/projects"),
       apiRequest("/api/site-content"),
-      apiRequest("/api/site-settings"),
     ]);
     projects = loadedProjects;
     siteContent = loadedContent;
-    siteSettings = loadedSettings;
-    applySiteFonts(siteSettings);
     renderProjectList();
-    if (new URLSearchParams(location.search).get("settings") === "fonts") {
-      selectFontSettings();
-      return;
-    }
 
     const requestedContent = new URLSearchParams(location.search).get("content");
     if (requestedContent === "about" || requestedContent === "contact") {

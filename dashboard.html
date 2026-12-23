@@ -3,18 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f2e9" />
+    <meta name="theme-color" content="#f4f4f4" />
     <title>Dashboard — 5S.MOTION</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <link rel="stylesheet" href="/assets/css/dashboard.css" />
+    <script src="/assets/js/cursor-echo.js" defer></script>
     <script src="/assets/js/dashboard.js" defer></script>
   </head>
   <body class="dashboard-body">
     <main class="dashboard">
       <header class="dashboard-header">
-        <a class="dashboard-wordmark" href="/">5S.<br />MOTION</a>
+        <a class="dashboard-wordmark" href="/" aria-label="5S.MOTION home">
+          <img src="/assets/images/logo.svg" alt="" width="220" height="89" />
+        </a>
         <div class="dashboard-heading">
           <span class="eyebrow">Workspace / Content</span>
           <h1>Dashboard</h1>
@@ -32,7 +40,13 @@
               <span class="eyebrow">Project kamu</span>
               <button class="add-project-button" type="button" data-new-project aria-label="Tambah project">+</button>
             </div>
+            <div class="dashboard-project-filters" role="group" aria-label="Filter project">
+              <button type="button" data-project-filter="active" aria-pressed="true">Aktif</button>
+              <button type="button" data-project-filter="archived" aria-pressed="false">Arsip</button>
+            </div>
             <nav class="dashboard-project-list" data-project-list aria-label="Daftar project"></nav>
+            <p class="empty-project-list" data-empty-project-list hidden></p>
+            <p class="project-sort-hint">Seret project atau gunakan panah untuk mengatur urutan.</p>
           </section>
           <section class="sidebar-content-section" aria-label="Konten website">
             <div class="sidebar-heading">
@@ -41,7 +55,6 @@
             <nav class="dashboard-content-list" aria-label="Halaman website">
               <button class="dashboard-content-link" type="button" data-content-tab="about" aria-pressed="false">About <span aria-hidden="true">↗</span></button>
               <button class="dashboard-content-link" type="button" data-content-tab="contact" aria-pressed="false">Contact <span aria-hidden="true">↗</span></button>
-              <button class="dashboard-content-link" type="button" data-settings-tab aria-pressed="false">Font website <span aria-hidden="true">↗</span></button>
             </nav>
           </section>
         </aside>
@@ -52,7 +65,15 @@
               <span class="eyebrow" data-editor-kicker>Project / Edit</span>
               <h2 data-editor-title>Project baru</h2>
             </div>
-            <button class="delete-project-button" type="button" data-delete-project>Hapus project</button>
+            <div class="project-editor-actions">
+              <div class="project-order-controls" data-project-order-controls aria-label="Urutkan project">
+                <span>Urutkan</span>
+                <button type="button" data-move-project="-1" aria-label="Naikkan project" title="Naikkan project">↑</button>
+                <button type="button" data-move-project="1" aria-label="Turunkan project" title="Turunkan project">↓</button>
+              </div>
+              <button class="archive-project-button" type="button" data-archive-project>Arsipkan project</button>
+              <button class="delete-project-button" type="button" data-delete-project>Hapus project</button>
+            </div>
           </div>
 
           <form class="project-form" data-project-form>
@@ -223,37 +244,6 @@
             <div class="form-actions">
               <span class="form-feedback" data-content-feedback role="status"></span>
               <button class="save-project-button" type="submit" data-save-content>Simpan konten</button>
-            </div>
-          </form>
-        </section>
-
-        <section class="content-editor" aria-label="Pengaturan font website" data-font-editor hidden>
-          <div class="editor-heading">
-            <div>
-              <span class="eyebrow">Website / Tipografi</span>
-              <h2>Font website</h2>
-            </div>
-          </div>
-
-          <form class="content-form" data-font-form>
-            <p class="font-instructions">
-              Masukkan nama font persis dari Google Fonts. Contoh: “Playfair Display” atau “DM Sans”.
-            </p>
-            <div class="form-grid">
-              <label class="form-field">
-                <span>Font heading</span>
-                <input name="headingFont" type="text" maxlength="80" pattern="[A-Za-z0-9](?:[A-Za-z0-9]|[ ]|-)*" placeholder="Playfair Display" required />
-                <small>Judul dan heading halaman.</small>
-              </label>
-              <label class="form-field">
-                <span>Font body</span>
-                <input name="bodyFont" type="text" maxlength="80" pattern="[A-Za-z0-9](?:[A-Za-z0-9]|[ ]|-)*" placeholder="DM Sans" required />
-                <small>Teks isi website.</small>
-              </label>
-            </div>
-            <div class="form-actions">
-              <span class="form-feedback" data-font-feedback role="status"></span>
-              <button class="save-project-button" type="submit" data-save-fonts>Simpan font</button>
             </div>
           </form>
         </section>

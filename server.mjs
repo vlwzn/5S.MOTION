@@ -16,7 +16,6 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const projectFile = join(root, "projects.json");
 const siteContentFile = join(root, "site-content.json");
-const siteSettingsFile = join(root, "site-settings.json");
 const uploadRoot = join(root, "uploads");
 const maxUploadBytes = 64 * 1024 * 1024;
 const maxJsonBytes = 90 * 1024 * 1024;
@@ -61,6 +60,7 @@ const contentTypes = {
   ".mov": "video/quicktime",
   ".mp4": "video/mp4",
   ".png": "image/png",
+  ".svg": "image/svg+xml; charset=utf-8",
   ".webm": "video/webm",
 };
 const routes = new Map([
@@ -78,10 +78,21 @@ const routes = new Map([
   ["/dashboard.html", "dashboard.html"],
   ["/projects.json", "projects.json"],
   ["/site-content.json", "site-content.json"],
-  ["/site-settings.json", "site-settings.json"],
   ["/assets/css/styles.css", "assets/css/styles.css"],
   ["/assets/css/dashboard.css", "assets/css/dashboard.css"],
+  ["/assets/images/logo.svg", "assets/images/logo.svg"],
+  ["/assets/images/favicon.svg", "assets/images/favicon.svg"],
+  ["/assets/images/logo-cursor.svg", "assets/images/logo-cursor.svg"],
+  ["/assets/images/logo-type-light.svg", "assets/images/logo-type-light.svg"],
+  ["/assets/images/logo-type-dark.svg", "assets/images/logo-type-dark.svg"],
+  ["/assets/images/logo-mark-light.svg", "assets/images/logo-mark-light.svg"],
+  ["/assets/images/logo-mark-dark.svg", "assets/images/logo-mark-dark.svg"],
+  ["/assets/images/logo-full-light.svg", "assets/images/logo-full-light.svg"],
+  ["/assets/images/logo-full-dark.svg", "assets/images/logo-full-dark.svg"],
+  ["/assets/images/favicon-light.svg", "assets/images/favicon-light.svg"],
+  ["/assets/images/favicon-dark.svg", "assets/images/favicon-dark.svg"],
   ["/assets/js/script.js", "assets/js/script.js"],
+  ["/assets/js/cursor-echo.js", "assets/js/cursor-echo.js"],
   ["/assets/js/dashboard.js", "assets/js/dashboard.js"],
 ]);
 
@@ -94,7 +105,6 @@ class HttpError extends Error {
 
 let writeQueue = Promise.resolve();
 let siteContentWriteQueue = Promise.resolve();
-let siteSettingsWriteQueue = Promise.resolve();
 
 async function readProjects() {
   const contents = await readFile(projectFile, "utf8");
@@ -103,6 +113,11 @@ async function readProjects() {
     throw new Error("projects.json must contain a project array.");
   }
   return projects;
+}
+
+async function readPublicProjects() {
+  const projects = await readProjects();
+  return projects.filter((project) => project.archived !== true);
 }
 
 function validateSiteContent(page, input) {
@@ -146,45 +161,6 @@ async function readSiteContent() {
       validateSiteContent(page, content[page]),
     ]),
   );
-}
-
-function validateSiteSettings(input) {
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw new HttpError(400, "Pengaturan font tidak valid.");
-  }
-  const settings = {};
-  for (const field of ["headingFont", "bodyFont"]) {
-    if (
-      typeof input[field] !== "string" ||
-      input[field].trim().length > 80 ||
-      !/^[A-Za-z0-9][A-Za-z0-9 -]*$/.test(input[field].trim())
-    ) {
-      throw new HttpError(400, `Nama ${field === "headingFont" ? "font heading" : "font body"} tidak valid.`);
-    }
-    settings[field] = input[field].trim();
-  }
-  return settings;
-}
-
-async function readSiteSettings() {
-  return validateSiteSettings(JSON.parse(await readFile(siteSettingsFile, "utf8")));
-}
-
-function updateSiteSettings(input) {
-  const transaction = siteSettingsWriteQueue.then(async () => {
-    const settings = validateSiteSettings(input);
-    const temporaryFile = `${siteSettingsFile}.${randomUUID()}.tmp`;
-    try {
-      await writeFile(temporaryFile, `${JSON.stringify(settings, null, 2)}\n`, "utf8");
-      await rename(temporaryFile, siteSettingsFile);
-    } catch (error) {
-      await unlink(temporaryFile).catch(() => {});
-      throw error;
-    }
-    return settings;
-  });
-  siteSettingsWriteQueue = transaction.catch(() => {});
-  return transaction;
 }
 
 function updateSiteContent(page, input) {
@@ -356,18 +332,6 @@ function sendJson(response, status, value) {
 }
 
 async function handleApi(request, response, pathname) {
-  if (pathname === "/api/site-settings" && request.method === "GET") {
-    sendJson(response, 200, await readSiteSettings());
-    return true;
-  }
-
-  if (pathname === "/api/site-settings" && request.method === "PUT") {
-    const body = await readJsonBody(request, 8 * 1024);
-    const settings = await updateSiteSettings(body);
-    sendJson(response, 200, settings);
-    return true;
-  }
-
   if (pathname === "/api/site-content" && request.method === "GET") {
     sendJson(response, 200, await readSiteContent());
     return true;
@@ -386,27 +350,34 @@ async function handleApi(request, response, pathname) {
     const body = await readJsonBody(request, 32 * 1024);
     const slugs = body?.slugs;
     const orderedSlugs = await updateProjects((projects) => {
+      const activeProjects = projects.filter((project) => project.archived !== true);
       if (
         !Array.isArray(slugs) ||
-        slugs.length !== projects.length ||
+        slugs.length !== activeProjects.length ||
         slugs.some((slug) => typeof slug !== "string") ||
-        new Set(slugs).size !== projects.length ||
-        slugs.some((slug) => !projects.some((project) => project.slug === slug))
+        new Set(slugs).size !== activeProjects.length ||
+        slugs.some((slug) => !activeProjects.some((project) => project.slug === slug))
       ) {
-        throw new HttpError(400, "Project order must include each project exactly once.");
+        throw new HttpError(400, "Project order must include each active project exactly once.");
       }
 
-      const projectsBySlug = new Map(projects.map((project) => [project.slug, project]));
-      const orderedProjects = slugs.map((slug) => projectsBySlug.get(slug));
-      projects.splice(0, projects.length, ...orderedProjects);
+      const projectsBySlug = new Map(activeProjects.map((project) => [project.slug, project]));
+      const orderedActiveProjects = slugs.map((slug) => projectsBySlug.get(slug));
+      const archivedProjects = projects.filter((project) => project.archived === true);
+      projects.splice(0, projects.length, ...orderedActiveProjects, ...archivedProjects);
       return slugs;
     });
     sendJson(response, 200, { slugs: orderedSlugs });
     return true;
   }
 
-  if (pathname === "/api/projects" && request.method === "GET") {
+  if (pathname === "/api/dashboard/projects" && request.method === "GET") {
     sendJson(response, 200, await readProjects());
+    return true;
+  }
+
+  if (pathname === "/api/projects" && request.method === "GET") {
+    sendJson(response, 200, await readPublicProjects());
     return true;
   }
 
@@ -419,11 +390,32 @@ async function handleApi(request, response, pathname) {
         image: "",
         imageAlt: details.title,
         gallery: [],
+        archived: false,
       };
       projects.push(created);
       return created;
     });
     sendJson(response, 201, project);
+    return true;
+  }
+
+  const archiveMatch = pathname.match(/^\/api\/projects\/([a-z0-9-]+)\/archive$/);
+  if (archiveMatch && request.method === "PUT") {
+    const [, slug] = archiveMatch;
+    const body = await readJsonBody(request, 8 * 1024);
+    if (typeof body?.archived !== "boolean") {
+      throw new HttpError(400, "Status arsip harus berupa nilai boolean.");
+    }
+
+    const project = await updateProjects((projects) => {
+      const existingProject = projects.find((entry) => entry.slug === slug);
+      if (!existingProject) {
+        throw new HttpError(404, "Project not found.");
+      }
+      existingProject.archived = body.archived;
+      return existingProject;
+    });
+    sendJson(response, 200, project);
     return true;
   }
 
@@ -668,6 +660,22 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (pathname === "/projects.json") {
+      const publicProjects = await readPublicProjects();
+      const json = JSON.stringify(publicProjects);
+      if (request.method === "HEAD") {
+        response.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Content-Length": Buffer.byteLength(json),
+          "X-Content-Type-Options": "nosniff",
+        }).end();
+      } else {
+        sendJson(response, 200, publicProjects);
+      }
+      return;
+    }
+
     const uploadedMedia = pathname.match(
       /^\/uploads\/([a-z0-9-]+)\/([a-z0-9-]+\.(?:png|jpe?g|gif|mp4|webm|mov))$/,
     );
@@ -686,7 +694,7 @@ const server = createServer(async (request, response) => {
     const projectMatch = pathname.match(/^\/project\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
     let relativePath = routes.get(pathname);
     if (projectMatch) {
-      const projects = await readProjects();
+      const projects = await readPublicProjects();
       relativePath = projects.some((project) => project.slug === projectMatch[1])
         ? "project.html"
         : undefined;

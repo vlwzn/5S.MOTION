@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
-  --paper: #f5f2e9;
+  --paper: #f4f4f4;
   --ink: #292a23;
   --muted: #89877d;
   --rule: rgba(41, 42, 35, 0.18);
   --mono: "DM Mono", "Courier New", monospace;
   --sans: "DM Sans", Arial, sans-serif;
-  --serif: "Playfair Display", Georgia, serif;
+  --serif: "Inter", Arial, sans-serif;
 }
 
 * {
@@ -24,7 +24,33 @@ body {
   color: var(--ink);
   background: var(--paper);
   font-family: var(--sans);
+  cursor: url("../images/logo-cursor.svg") 12 12, auto;
   -webkit-font-smoothing: antialiased;
+}
+
+.cursor-echo-layer {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-echo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25px;
+  height: 25px;
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+  will-change: transform, opacity;
+}
+
+a,
+button,
+label[for] {
+  cursor: url("../images/logo-cursor.svg") 12 12, pointer;
 }
 
 .home-page {
@@ -103,17 +129,15 @@ a {
 }
 
 .wordmark {
-  display: grid;
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.07em;
-  line-height: 0.86;
-  text-decoration: none;
+  display: block;
+  width: clamp(112px, 13vw, 150px);
 }
 
-.wordmark span:first-child {
-  font-size: 22px;
+.wordmark img,
+.detail-wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .studio-note,
@@ -275,7 +299,7 @@ a {
   font-family: var(--mono);
   font-size: 10px;
   text-align: left;
-  cursor: pointer;
+  cursor: url("../images/logo-cursor.svg") 12 12, pointer;
   transition: color 220ms ease;
 }
 
@@ -671,7 +695,8 @@ h1 {
 }
 
 .detail-wordmark {
-  font-weight: 500;
+  display: block;
+  width: 108px;
 }
 
 .detail-period {

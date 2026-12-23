@@ -24,47 +24,6 @@ function getElement(selector) {
   return element;
 }
 
-function applySiteFonts(settings) {
-  for (const field of ["headingFont", "bodyFont"]) {
-    if (
-      typeof settings[field] !== "string" ||
-      !/^[A-Za-z0-9][A-Za-z0-9 -]*$/.test(settings[field])
-    ) {
-      throw new Error(`Invalid site font setting: ${field}`);
-    }
-  }
-
-  document.documentElement.style.setProperty(
-    "--serif",
-    `"${settings.headingFont}", Georgia, serif`,
-  );
-  document.documentElement.style.setProperty(
-    "--sans",
-    `"${settings.bodyFont}", Arial, sans-serif`,
-  );
-  const fontUrl = new URL("https://fonts.googleapis.com/css2");
-  [settings.headingFont, settings.bodyFont, "DM Mono"].forEach((family) => {
-    fontUrl.searchParams.append("family", family);
-  });
-  fontUrl.searchParams.set("display", "swap");
-  let fontStylesheet = document.querySelector("[data-site-fonts]");
-  if (!(fontStylesheet instanceof HTMLLinkElement)) {
-    fontStylesheet = document.createElement("link");
-    fontStylesheet.rel = "stylesheet";
-    fontStylesheet.dataset.siteFonts = "true";
-    document.head.append(fontStylesheet);
-  }
-  fontStylesheet.href = fontUrl.href;
-}
-
-async function loadSiteFonts() {
-  const response = await fetch(sitePath("/site-settings.json"));
-  if (!response.ok) {
-    throw new Error(`Unable to load site font settings (${response.status})`);
-  }
-  applySiteFonts(await response.json());
-}
-
 async function loadSiteContent(page) {
   const response = await fetch(sitePath("/site-content.json"));
   if (!response.ok) {
@@ -136,7 +95,7 @@ async function loadProjects() {
     throw new Error("Project data is empty or has an invalid format.");
   }
 
-  return projects;
+  return projects.filter((project) => project.archived !== true);
 }
 
 function setActiveProject(project, index, projects) {
@@ -180,7 +139,6 @@ function setActiveProject(project, index, projects) {
   } else if (activePreview instanceof HTMLVideoElement && activePreview.readyState >= 1) {
     resizeArtwork(activePreview.videoWidth, activePreview.videoHeight);
   }
-  document.title = `5S.MOTION — ${project.title}`;
 }
 
 function getProjectPreview(project) {
@@ -412,16 +370,6 @@ async function initialize() {
       const page = link.dataset.pageLink;
       link.setAttribute("href", sitePath(`/${page}.html`));
     });
-    try {
-      await loadSiteFonts();
-    } catch (error) {
-      console.error("Unable to apply site fonts.", error);
-      const notice = document.createElement("p");
-      notice.className = "site-content-error";
-      notice.setAttribute("role", "alert");
-      notice.textContent = "Font website gagal dimuat. Menggunakan font cadangan.";
-      document.body.append(notice);
-    }
     if (["about", "contact"].includes(document.body.dataset.page)) {
       await loadSiteContent(document.body.dataset.page);
       return;
