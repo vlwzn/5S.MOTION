@@ -332,10 +332,15 @@ function initializeProjectPage(projects) {
 
   getElement("[data-detail-page]").hidden = false;
   document.title = `${project.title} — 5S.MOTION`;
-  document.querySelector('meta[name="description"]')?.setAttribute(
-    "content",
-    `${project.title} — selected work by 5S.MOTION.`,
-  );
+  const description = `${project.title} — ${project.description}. Selected work by 5S.MOTION.`;
+  const canonicalUrl = `https://fivesecond.site/project/${project.slug}/`;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", `${project.title} — 5S.MOTION`);
+  document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+  document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonicalUrl);
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", `${project.title} — 5S.MOTION`);
+  document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
   getElement("[data-detail-period]").textContent = `${project.title} / ${project.year}`;
   getElement("[data-detail-title]").textContent = project.title;
   getElement("[data-detail-description]").textContent = project.description;

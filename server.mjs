@@ -61,6 +61,8 @@ const contentTypes = {
   ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".webm": "video/webm",
 };
 const routes = new Map([
@@ -73,11 +75,14 @@ const routes = new Map([
   ["/contact", "contact.html"],
   ["/contact/", "contact.html"],
   ["/contact.html", "contact.html"],
+  ["/404.html", "404.html"],
   ["/dashboard", "dashboard.html"],
   ["/dashboard/", "dashboard.html"],
   ["/dashboard.html", "dashboard.html"],
   ["/projects.json", "projects.json"],
   ["/site-content.json", "site-content.json"],
+  ["/robots.txt", "robots.txt"],
+  ["/sitemap.xml", "sitemap.xml"],
   ["/assets/css/styles.css", "assets/css/styles.css"],
   ["/assets/css/dashboard.css", "assets/css/dashboard.css"],
   ["/assets/images/logo.svg", "assets/images/logo.svg"],
