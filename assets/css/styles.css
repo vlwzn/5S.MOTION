@@ -361,8 +361,13 @@ a {
   font-family: var(--mono);
   font-size: 10px;
   text-align: left;
+  text-decoration: none;
   cursor: url("../images/logo-cursor.svg") 12 12, pointer;
   transition: color 220ms ease;
+}
+
+.work-list .work-link::after {
+  display: none;
 }
 
 .work-link::after {
