@@ -1,40 +1,73 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="5S.MOTION — an independent motion and design studio."
+      content="5 Second Motion adalah studio motion graphic dan video animasi di Makassar. Merancang gerak visual yang presisi bagi brand yang menghargai detail, ritme, dan kejelasan visual."
     />
     <meta name="theme-color" content="#f4f4f4" />
     <meta name="site-base" content="/" />
     <link rel="canonical" href="https://fivesecond.site/" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="5S.MOTION" />
-    <meta property="og:title" content="5S.MOTION — Motion and Design Studio" />
-    <meta property="og:description" content="5S.MOTION — an independent motion and design studio." />
+    <meta property="og:title" content="5 Second Motion — Motion Graphic &amp; Video Animasi Studio, Makassar" />
+    <meta property="og:description" content="5 Second Motion adalah studio motion graphic dan video animasi di Makassar. Merancang gerak visual yang presisi bagi brand yang menghargai detail, ritme, dan kejelasan visual." />
     <meta property="og:url" content="https://fivesecond.site/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="5S.MOTION — Motion and Design Studio" />
-    <meta name="twitter:description" content="5S.MOTION — an independent motion and design studio." />
-    <title>5S.MOTION</title>
+    <meta name="twitter:title" content="5 Second Motion — Motion Graphic &amp; Video Animasi Studio, Makassar" />
+    <meta name="twitter:description" content="5 Second Motion adalah studio motion graphic dan video animasi di Makassar. Merancang gerak visual yang presisi bagi brand yang menghargai detail, ritme, dan kejelasan visual." />
+    <title>5 Second Motion — Motion Graphic &amp; Video Animasi Studio, Makassar</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "ProfessionalService",
-        "name": "5S.MOTION",
-        "url": "https://fivesecond.site/",
+        "@id": "https://fivesecond.site/#studio",
+        "name": "5 Second Motion",
+        "alternateName": "5S.MOTION",
+        "legalName": "PT Media Lima Detik",
+        "sameAs": "https://www.instagram.com/5s.motion/",
+        "url": "https://fivesecond.site",
+        "description": "Studio motion graphic dan video animasi di Makassar.",
         "email": "hello@fivesecond.site",
+        "serviceType": [
+          "Motion graphic",
+          "Video animasi",
+          "Animasi logo"
+        ],
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Makassar",
-          "addressRegion": "South Sulawesi",
+          "addressRegion": "Sulawesi Selatan",
           "addressCountry": "ID"
         },
-        "areaServed": "Indonesia"
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Makassar"
+          },
+          {
+            "@type": "Country",
+            "name": "Indonesia"
+          }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://fivesecond.site/#website",
+        "url": "https://fivesecond.site/",
+        "name": "5 Second Motion",
+        "alternateName": "5S.MOTION",
+        "inLanguage": "id",
+        "publisher": {
+          "@id": "https://fivesecond.site/#studio"
+        }
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
@@ -42,13 +75,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script src="/assets/js/cursor-echo.js" defer></script>
     <script src="/assets/js/script.js" defer></script>
   </head>
-  <body class="home-page">
+  <body class="home-page" data-page="home">
     <main class="page-shell">
       <header class="masthead">
         <a class="wordmark" href="/" data-site-home aria-label="5S.MOTION home">
@@ -60,16 +93,20 @@
         </nav>
       </header>
 
-      <section class="work" aria-labelledby="project-title">
+      <section class="work" aria-labelledby="home-title">
         <div class="work-layout">
           <div class="work-display">
             <div class="work-meta">
-              <span class="eyebrow">Selected work</span>
+              <span class="eyebrow" data-work-label hidden>Selected work</span>
               <span class="work-index" data-work-index></span>
             </div>
 
             <figure class="project" data-project>
-              <div class="project-art" data-art>
+              <div class="project-art" data-art role="group" aria-labelledby="home-title">
+                <section class="home-seo" data-home-copy aria-labelledby="home-title">
+                  <h1 id="home-title" data-content-field="title">Studio Motion Graphic &amp; Video Animasi di Makassar.</h1>
+                  <p class="home-seo-intro" data-content-field="intro">Kami merancang motion graphic, animasi logo, dan video animasi yang jernih untuk membantu brand menyampaikan pesan dalam hitungan detik.</p>
+                </section>
                 <span class="art-caption" data-art-caption></span>
                 <a class="preview-cursor" data-project-view href="#" aria-label="View project" hidden>
                   VIEW <span aria-hidden="true">↗</span>
@@ -77,17 +114,25 @@
               </div>
             </figure>
 
-            <div class="project-info">
+            <div class="project-info" hidden>
               <div class="project-heading">
-                <h1 id="project-title" data-project-title></h1>
+                <h2 id="project-title" data-project-title></h2>
               </div>
             </div>
           </div>
 
-          <nav class="work-list" aria-label="Selected projects" data-work-list>
-            <span class="eyebrow work-list-label">Works</span>
-            <!-- <span class="work-list-note">Hover or tap to preview</span> -->
-          </nav>
+          <aside class="work-sidebar">
+            <nav class="studio-nav" aria-label="Studio introduction">
+              <button class="work-link studio-link is-active" type="button" data-studio-preview aria-pressed="true">
+                <span class="work-link-number">00</span>
+                <span class="work-link-title" data-content-field="studioNav">5S.MOTION Studio</span>
+                <span class="work-link-arrow" aria-hidden="true">↗</span>
+              </button>
+            </nav>
+            <nav class="work-list" aria-label="Selected projects" data-work-list>
+              <span class="eyebrow work-list-label">Works</span>
+            </nav>
+          </aside>
         </div>
       </section>
 

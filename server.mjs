@@ -22,14 +22,17 @@ const maxJsonBytes = 90 * 1024 * 1024;
 const projectSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const fileNamePattern = /^[a-z0-9-]+\.(?:png|jpe?g|gif|mp4|webm|mov)$/;
 const siteContentFields = {
+  home: {
+    studioNav: 80,
+    title: 180,
+    intro: 1200,
+  },
   about: {
     eyebrow: 80,
     title: 120,
     intro: 1200,
     locationLabel: 50,
     location: 120,
-    practiceLabel: 50,
-    practice: 120,
     disciplinesLabel: 50,
     disciplines: 180,
     approachLabel: 50,
@@ -83,6 +86,7 @@ const routes = new Map([
   ["/site-content.json", "site-content.json"],
   ["/robots.txt", "robots.txt"],
   ["/sitemap.xml", "sitemap.xml"],
+  ["/llms.txt", "llms.txt"],
   ["/assets/css/styles.css", "assets/css/styles.css"],
   ["/assets/css/dashboard.css", "assets/css/dashboard.css"],
   ["/assets/images/logo.svg", "assets/images/logo.svg"],
@@ -143,8 +147,14 @@ function validateSiteContent(page, input) {
     content[field] = value;
   }
 
-  if (!content.eyebrow || !content.title) {
+  if (!content.title || (page !== "home" && !content.eyebrow)) {
     throw new HttpError(400, "Label dan judul halaman wajib diisi.");
+  }
+  if (
+    page === "home" &&
+    Object.keys(fields).some((field) => !content[field])
+  ) {
+    throw new HttpError(400, "Semua copy Home wajib diisi.");
   }
   if (
     page === "contact" &&
@@ -342,7 +352,7 @@ async function handleApi(request, response, pathname) {
     return true;
   }
 
-  const siteContentMatch = pathname.match(/^\/api\/site-content\/(about|contact)$/);
+  const siteContentMatch = pathname.match(/^\/api\/site-content\/(home|about|contact)$/);
   if (siteContentMatch && request.method === "PUT") {
     const [, page] = siteContentMatch;
     const body = await readJsonBody(request, 32 * 1024);

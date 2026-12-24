@@ -26,8 +26,29 @@
         "mainEntity": {
           "@type": "ProfessionalService",
           "name": "5S.MOTION",
-          "email": "hello@fivesecond.site"
+          "email": "hello@fivesecond.site",
+          "sameAs": "https://www.instagram.com/5s.motion/"
         }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://fivesecond.site/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact",
+            "item": "https://fivesecond.site/contact/"
+          }
+        ]
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
@@ -35,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script src="/assets/js/cursor-echo.js" defer></script>
@@ -64,7 +85,10 @@ it move.</h1>
           <div class="contact-block">
             <p class="eyebrow" data-content-field="businessLabel">New business</p>
             <p class="contact-description" data-content-field="businessDescription">Tell us about your project, timeline, and what you want to achieve.</p>
-            <a class="contact-link" data-content-email href="mailto:hello@fivesecond.site">hello@fivesecond.site ↗</a>
+            <div class="contact-links">
+              <a class="contact-link" data-content-email href="mailto:hello@fivesecond.site">hello@fivesecond.site ↗</a>
+              <a class="contact-link contact-link--social" href="https://www.instagram.com/5s.motion/" target="_blank" rel="noopener noreferrer">Instagram @5s.motion ↗</a>
+            </div>
           </div>
           <div class="contact-block contact-block--studio">
             <p class="eyebrow" data-content-field="studioLabel">Studio</p>
@@ -78,7 +102,7 @@ Indonesia</p>
       <footer class="footer info-footer">
         <span>© 5S.MOTION</span>
         <span class="coordinates">Makassar / Indonesia</span>
-        <a href="/about.html" data-page-link="about" data-content-field="footerCta">About the studio</a>
+        <a href="/about.html" data-page-link="about" data-content-field="footerCta">About</a>
       </footer>
     </main>lo
     <p class="site-content-error" data-site-content-error role="alert" hidden></p>

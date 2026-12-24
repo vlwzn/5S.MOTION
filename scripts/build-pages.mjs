@@ -9,6 +9,7 @@ const staticFiles = [
   "project.html",
   "projects.json",
   "site-content.json",
+  "llms.txt",
   "robots.txt",
   "sitemap.xml",
   "404.html",
@@ -99,6 +100,30 @@ for (const project of projects) {
       },
     },
   });
+  const breadcrumbJsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://fivesecond.site/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Works",
+        item: "https://fivesecond.site/",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: project.title,
+        item: canonicalUrl,
+      },
+    ],
+  });
   let projectHtml = projectTemplate
     .replace("<title>Project — 5S.MOTION</title>", `<title>${project.title} — 5S.MOTION</title>`)
     .replace(
@@ -120,7 +145,8 @@ for (const project of projects) {
     .replace('data-detail-description></p>', `data-detail-description>${project.description}</p>`);
   projectHtml = projectHtml.replace(
     "</head>",
-    `    <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
+    `    <script type="application/ld+json">${jsonLd}</script>\n` +
+      `    <script type="application/ld+json">${breadcrumbJsonLd}</script>\n  </head>`,
   );
 
   const projectDirectory = new URL(`project/${project.slug}/`, output);

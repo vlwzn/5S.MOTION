@@ -2,14 +2,17 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const allowedExtensions = new Set(["png", "jpg", "jpeg", "gif", "mp4", "webm", "mov"]);
 const maxFileSize = 64 * 1024 * 1024;
 const siteContentFields = {
+  home: [
+    "studioNav",
+    "title",
+    "intro",
+  ],
   about: [
     "eyebrow",
     "title",
     "intro",
     "locationLabel",
     "location",
-    "practiceLabel",
-    "practice",
     "disciplinesLabel",
     "disciplines",
     "approachLabel",
@@ -173,10 +176,9 @@ function fillContentForm(page) {
     const field = activeGroup.querySelector(`[name="${fieldName}"]`);
     field.value = siteContent[page][fieldName] || "";
   });
-  document.querySelector("[data-content-editor-kicker]").textContent =
-    page === "about" ? "About" : "Contact";
-  document.querySelector("[data-content-editor-title]").textContent =
-    `Edit ${page === "about" ? "About" : "Contact"}`;
+  const pageName = { home: "Home / Studio", about: "About", contact: "Contact" }[page];
+  document.querySelector("[data-content-editor-kicker]").textContent = pageName;
+  document.querySelector("[data-content-editor-title]").textContent = `Edit ${pageName}`;
   contentFeedback.textContent = "";
   document.querySelectorAll("[data-content-tab]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.contentTab === page));
@@ -627,7 +629,10 @@ async function saveSiteContent(event) {
     isContentDirty = false;
     fillContentForm(currentContentPage);
     setStatus("Tersimpan");
-    showToast(`Konten ${currentContentPage === "about" ? "About" : "Contact"} berhasil disimpan.`);
+    const pageName = { home: "Home / Studio", about: "About", contact: "Contact" }[
+      currentContentPage
+    ];
+    showToast(`Konten ${pageName} berhasil disimpan.`);
   } catch (error) {
     console.error(error);
     contentFeedback.textContent = error.message;
@@ -850,7 +855,7 @@ async function initializeDashboard() {
     renderProjectList();
 
     const requestedContent = new URLSearchParams(location.search).get("content");
-    if (requestedContent === "about" || requestedContent === "contact") {
+    if (["home", "about", "contact"].includes(requestedContent)) {
       selectContent(requestedContent);
       return;
     }

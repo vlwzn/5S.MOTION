@@ -1,19 +1,22 @@
 {
+  "home": {
+    "studioNav": "5S.MOTION Studio",
+    "title": "Studio Motion Graphic & Video Animasi di Makassar.",
+    "intro": "Kami merancang motion graphic, animasi logo, dan video animasi yang jernih untuk membantu brand menyampaikan pesan dalam hitungan detik."
+  },
   "about": {
-    "eyebrow": "About the studio",
-    "title": "Ideas in motion,\nmade with intent.",
-    "intro": "5S.MOTION is an independent motion and design studio creating visual identities, moving images, and digital experiences for brands, culture, and community.",
-    "locationLabel": "Based in",
+    "eyebrow": "ABOUT STUDIO",
+    "title": "Setiap gerak\npunya makna.",
+    "intro": "5 Second Motion (5S.MOTION) adalah studio motion graphic dan video animasi di Makassar untuk brand dan komunitas di Indonesia.",
+    "locationLabel": "BERBASIS DI",
     "location": "Makassar, Indonesia",
-    "practiceLabel": "Established",
-    "practice": "Independent studio",
-    "disciplinesLabel": "Disciplines",
-    "disciplines": "Motion · Design · Visual Direction",
-    "approachLabel": "Approach",
-    "approach": "We combine clear thinking, strong visual systems, and expressive motion to turn ideas into work that feels purposeful and memorable.",
-    "servicesLabel": "Services",
-    "services": "Motion design · Brand identity · Visual direction · Logo animation · Campaign visuals · Digital content",
-    "footerCta": "Get in touch"
+    "disciplinesLabel": "DISIPLIN",
+    "disciplines": "Motion Graphic · Graphic Design · Branding",
+    "approachLabel": "PENDEKATAN",
+    "approach": "Memadukan pemikiran jernih dan gerak yang presisi agar setiap pesan tersampaikan dalam hitungan detik.",
+    "servicesLabel": "LAYANAN",
+    "services": "Motion Graphic · Graphic Design · Video Animasi · UI/UX Design · Branding",
+    "footerCta": "Contact"
   },
   "contact": {
     "eyebrow": "Start a project",
@@ -23,6 +26,6 @@
     "email": "hello@fivesecond.site",
     "studioLabel": "Studio",
     "studioLocation": "Makassar, South Sulawesi\nIndonesia",
-    "footerCta": "About the studio"
+    "footerCta": "About"
   }
 }

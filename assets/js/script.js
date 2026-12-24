@@ -100,6 +100,7 @@ async function loadProjects() {
 
 function setActiveProject(project, index, projects) {
   const art = getElement("[data-art]");
+  const homeCopy = getElement("[data-home-copy]");
   const activePreview = document.querySelector(
     `[data-project-preview="${CSS.escape(project.slug)}"]`,
   );
@@ -125,6 +126,12 @@ function setActiveProject(project, index, projects) {
   });
 
   getElement("[data-project-title]").textContent = project.title;
+  getElement(".project-info").hidden = false;
+  getElement("[data-work-label]").hidden = false;
+  homeCopy.hidden = true;
+  art.dataset.projectActive = "true";
+  art.removeAttribute("aria-labelledby");
+  getElement(".work").setAttribute("aria-labelledby", "project-title");
   const projectView = getElement("[data-project-view]");
   projectView.href = projectPath(project.slug);
   projectView.setAttribute("aria-label", `View ${project.title}`);
@@ -134,11 +141,45 @@ function setActiveProject(project, index, projects) {
   getElement("[data-footer-project]").textContent = `${project.title} — ${project.year}`;
   getElement("[data-art-caption]").textContent = `5S.MOTION — ${project.year}`;
   art.setAttribute("aria-label", project.imageAlt || project.title);
+  const studioPreview = getElement("[data-studio-preview]");
+  studioPreview.classList.remove("is-active");
+  studioPreview.setAttribute("aria-pressed", "false");
   if (activePreview instanceof HTMLImageElement && activePreview.complete) {
     resizeArtwork(activePreview.naturalWidth, activePreview.naturalHeight);
   } else if (activePreview instanceof HTMLVideoElement && activePreview.readyState >= 1) {
     resizeArtwork(activePreview.videoWidth, activePreview.videoHeight);
   }
+}
+
+function setStudioPreview(projects) {
+  const art = getElement("[data-art]");
+  document.querySelectorAll("[data-project-preview]").forEach((preview) => {
+    preview.classList.remove("is-active");
+    preview.setAttribute("aria-hidden", "true");
+    if (preview instanceof HTMLVideoElement) {
+      preview.pause();
+    }
+  });
+  document.querySelectorAll("[data-project-link]").forEach((link) => {
+    link.classList.remove("is-active");
+  });
+
+  getElement("[data-home-copy]").hidden = false;
+  getElement(".project-info").hidden = true;
+  getElement("[data-work-label]").hidden = true;
+  getElement("[data-project-view]").hidden = true;
+  getElement("[data-work-index]").textContent =
+    `00 / ${String(projects.length).padStart(2, "0")}`;
+  getElement("[data-footer-project]").textContent = "";
+  getElement("[data-art-caption]").textContent = "";
+  art.dataset.projectActive = "false";
+  art.removeAttribute("aria-label");
+  art.setAttribute("aria-labelledby", "home-title");
+  getElement(".work").setAttribute("aria-labelledby", "home-title");
+
+  const studioPreview = getElement("[data-studio-preview]");
+  studioPreview.classList.add("is-active");
+  studioPreview.setAttribute("aria-pressed", "true");
 }
 
 function getProjectPreview(project) {
@@ -234,15 +275,13 @@ function createProjectLink(project, index, projects) {
 function initializeHome(projects) {
   const art = getElement("[data-art]");
   const workList = getElement("[data-work-list]");
+  const studioPreview = getElement("[data-studio-preview]");
   const note = workList.querySelector(".work-list-note");
 
   if (projects.length === 0) {
-    getElement("[data-project-title]").textContent = "No projects yet";
     getElement("[data-project-view]").hidden = true;
     getElement("[data-work-index]").textContent = "00 / 00";
     getElement("[data-footer-project]").textContent = "";
-    getElement("[data-art-caption]").textContent = "5S.MOTION";
-    art.setAttribute("aria-label", "No projects available");
   }
 
   projects.forEach((project, index) => {
@@ -252,12 +291,10 @@ function initializeHome(projects) {
     }
     workList.insertBefore(createProjectLink(project, index, projects), note);
   });
-  const firstProjectWithPreview = projects.findIndex(
-    (project) => getProjectPreview(project).source,
-  );
-  if (firstProjectWithPreview >= 0) {
-    setActiveProject(projects[firstProjectWithPreview], firstProjectWithPreview, projects);
-  }
+  setStudioPreview(projects);
+  studioPreview.addEventListener("pointerenter", () => setStudioPreview(projects));
+  studioPreview.addEventListener("focus", () => setStudioPreview(projects));
+  studioPreview.addEventListener("click", () => setStudioPreview(projects));
   window.addEventListener("resize", () => {
     const activePreview = document.querySelector("[data-project-preview].is-active");
     if (activePreview instanceof HTMLImageElement && activePreview.complete) {
@@ -378,6 +415,10 @@ async function initialize() {
     if (["about", "contact"].includes(document.body.dataset.page)) {
       await loadSiteContent(document.body.dataset.page);
       return;
+    }
+
+    if (document.body.dataset.page === "home") {
+      await loadSiteContent("home");
     }
 
     const projects = await loadProjects();
